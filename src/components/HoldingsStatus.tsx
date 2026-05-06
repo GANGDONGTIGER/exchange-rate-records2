@@ -65,6 +65,7 @@ const HoldingsStatus: React.FC<HoldingsStatusProps> = ({ records, soldBuyIds }) 
                 <thead>
                   <tr style={{ borderBottom: '2px solid #ecf0f1', color: '#7f8c8d', fontSize: '14px' }}>
                     <th style={{ padding: '10px 5px' }}>통화</th>
+                    <th style={{ padding: '10px 5px' }}>외화금액</th> {/* ✅ [추가] 외화금액 헤더 */}
                     <th style={{ padding: '10px 5px' }}>환율</th>
                     <th style={{ padding: '10px 5px' }}>원화금액</th>
                   </tr>
@@ -73,12 +74,18 @@ const HoldingsStatus: React.FC<HoldingsStatusProps> = ({ records, soldBuyIds }) 
                   {holdingsList.map(record => (
                     <tr key={record.id} style={{ borderBottom: '1px solid #f9f9f9', fontSize: '15px' }}>
                       <td style={{ padding: '12px 5px', fontWeight: 'bold', color: '#2c3e50' }}>{record.target_currency}</td>
+                      
+                      {/* ✅ [추가] 외화금액 데이터 (BTC일 경우 그대로 출력, 나머지는 천 단위 콤마) */}
+                      <td style={{ padding: '12px 5px', color: '#16a085', fontWeight: '500' }}>
+                        {record.target_currency === 'BTC' ? record.foreign_amount : Number(record.foreign_amount).toLocaleString()}
+                      </td>
+                      
                       <td style={{ padding: '12px 5px' }}>{Number(record.exchange_rate).toLocaleString()}</td>
                       <td style={{ padding: '12px 5px' }}>{Math.round(record.base_amount).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table>  
             ) : (
               <p style={{ textAlign: 'center', color: '#95a5a6', padding: '30px 0' }}>현재 보유 중인 종목이 없습니다.</p>
             )}
