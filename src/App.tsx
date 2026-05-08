@@ -27,6 +27,7 @@ interface RecordData {
   linked_buy_id?: string | null;
   pl?: number; 
   fee?: number; // ✅ [추가] 파이어베이스용 수수료 속성
+  isLimitIncluded?: boolean; // ✅ 추가 (기존 데이터와의 호환성을 위해 선택적 필드)
 }
 
 interface AnalyticsData {
@@ -54,6 +55,7 @@ interface FormDataState {
   baseAmount: string;
   linkedBuyId: string;
   fee: string;
+  isLimitIncluded: boolean;
 }
 
 // ✅ [추가] 구글 서버가 하던 '통계 연산'을 내 기기에서 빛의 속도로 처리하는 함수
@@ -156,7 +158,8 @@ function App() {
     exchangeRate: '',
     baseAmount: '',
     linkedBuyId: '',
-    fee: '' 
+    fee: '', 
+    isLimitIncluded: true
   });
 
   // --- 🚀 데이터 불러오기 (Firebase Firestore) ---
@@ -240,21 +243,23 @@ function App() {
     monthlyLimitEnd.setMonth(monthlyLimitEnd.getMonth() + 1);
 
     allRecords.forEach(record => {
-      // ✅ [버그 수정] 'BTC'와 '주식' 모두 한도 계산에서 완벽하게 제외!
-      if (record.type === 'buy' && record.target_currency !== 'BTC' && record.target_currency !== '주식') {
-        
-        // 파이어베이스에 저장된 정확한 시간(ISO)을 다시 Date 객체로 변환
+      // ✅ [조건 수정] 매수이면서 BTC/주식이 아니고, 사용자가 한도 포함(Y)을 선택한 경우에만 합산
+      // record.isLimitIncluded !== false 로 체크하여 기존 데이터(undefined)도 포함되도록 함
+      const isIncluded = record.type === 'buy' && 
+                         record.target_currency !== 'BTC' && 
+                         record.target_currency !== '주식' &&
+                         record.isLimitIncluded !== false;
+
+      if (isIncluded) {
         const recordDate = new Date(record.timestamp);
         const trader = record.trader as 'SW' | 'HR';
 
-        // 일일 한도 누적 (아침 9시 ~ 다음날 아침 9시 사이인지 깐깐하게 체크)
         if (usage.daily[trader] !== undefined && recordDate >= dailyLimitStart && recordDate < dailyLimitEnd) {
-           usage.daily[trader] += record.base_amount;
+          usage.daily[trader] += record.base_amount;
         }
-        // 월간 한도 누적
         if (usage.monthly[trader] !== undefined && recordDate >= monthlyLimitStart && recordDate < monthlyLimitEnd) {
-           usage.monthly[trader] += record.base_amount;
-        }
+          usage.monthly[trader] += record.base_amount;
+      }
       }
     });
 
@@ -342,7 +347,8 @@ function App() {
       exchange_rate: formData.currency === '주식' ? 0 : parseFloat(formData.exchangeRate || '0'),
       base_amount: parseInt(formData.baseAmount || '0', 10),
       linked_buy_id: formData.type === 'sell' ? formData.linkedBuyId : null,
-      fee: formData.currency === '주식' ? 0 : parseFloat(formData.fee || '0')
+      fee: formData.currency === '주식' ? 0 : parseFloat(formData.fee || '0'),
+      isLimitIncluded: formData.isLimitIncluded,
     };
 
     try {
@@ -357,7 +363,7 @@ function App() {
       }
       fetchRecords(currentPage); 
       // ✅ [수정] 폼을 초기화할 때도 getLocalDateString()을 사용하도록 변경!
-      setFormData({ id: null, trader: '', type: 'buy', currency: 'USD', date: getLocalDateString(), foreignAmount: '', exchangeRate: '', baseAmount: '', linkedBuyId: '', fee: '' });
+      setFormData({ id: null, trader: '', type: 'buy', currency: 'USD', date: getLocalDateString(), foreignAmount: '', exchangeRate: '', baseAmount: '', linkedBuyId: '', fee: '', isLimitIncluded: true });
     } catch (error) {
       alert('작업 실패: ' + String(error));
     } finally {
@@ -395,7 +401,8 @@ function App() {
         exchangeRate: record.exchange_rate.toString(),
         baseAmount: record.base_amount.toString(),
         linkedBuyId: record.linked_buy_id || '',
-        fee: record.fee ? record.fee.toString() : ''
+        fee: record.fee ? record.fee.toString() : '',
+        isLimitIncluded: record.isLimitIncluded !== false // 기존 데이터는 undefined이므로 true로 간주
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -555,10 +562,32 @@ function App() {
                          <input type="text" inputMode="decimal" name="fee" value={formatDisplayValue(formData.fee)} onChange={handleInputChange} placeholder="예: 5000" style={{ borderColor: '#e67e22' }} />
                       </div>
                   )}    
-                   <div className="form-group">
+                   <div className="fㅜorm-group">
                        <label>원화 환산</label>
                        <input type="text" inputMode="decimal" name="baseAmount" value={formatDisplayValue(formData.baseAmount)} readOnly placeholder="자동 계산" />
                     </div>
+                    {/* ✅ 한도 포함 여부 선택 UI 추가 */}
+                    {formData.currency !== 'BTC' && formData.currency !== '주식' && (
+                      <div className="form-group">
+                        <label>한도 포함 여부</label>
+                        <div className="button-group">
+                          <button 
+                            type="button" 
+                            className={`btn-type ${formData.isLimitIncluded ? 'active' : ''}`} 
+                            onClick={() => setFormData({ ...formData, isLimitIncluded: true })}
+                          >
+                            Y (포함)
+                          </button>
+                          <button 
+                            type="button" 
+                            className={`btn-type ${!formData.isLimitIncluded ? 'active' : ''}`} 
+                            onClick={() => setFormData({ ...formData, isLimitIncluded: false })}
+                          >
+                            N (미포함)
+                          </button>
+                        </div>
+                      </div>
+                    )}
                 </>
                 ) : (
                 /* ✅ [추가] 통화가 '주식'일 때만 노출되는 단일 입력창! */
@@ -576,7 +605,8 @@ function App() {
                 </div>
               )}
               <button type="submit">{formData.id ? '수정 완료' : '저장하기'}</button>
-              {formData.id && <button type="button" onClick={() => setFormData({ id: null, trader: '', type: 'buy', currency: 'USD', date: new Date().toISOString().substring(0, 10), foreignAmount: '', exchangeRate: '', baseAmount: '', linkedBuyId: '', fee: '' })} style={{ marginTop: '10px', background: '#95a5a6' }}>취소</button>}
+              {formData.id && (
+                <button type="button" onClick={() => setFormData({ id: null, trader: '', type: 'buy', currency: 'USD', date: getLocalDateString(), foreignAmount: '', exchangeRate: '', baseAmount: '', linkedBuyId: '', fee: '', isLimitIncluded: true })} style={{ marginTop: '10px', background: '#95a5a6' }}>취소</button>)}
             </fieldset>
           </form>
         </section>
