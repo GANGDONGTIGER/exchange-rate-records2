@@ -8,6 +8,7 @@ interface RecordData {
   target_currency: string;
   foreign_amount: number;
   exchange_rate: number;
+  base_amount: number;
 }
 
 interface CalculatorProps {
@@ -81,7 +82,7 @@ const Calculator: React.FC<CalculatorProps> = ({ records, soldBuyIds }) => {
               <option value="">-- 분석할 매수 건 선택 --</option>
               {availableBuyRecords.map(r => (
                 <option key={r.id} value={r.id}>
-                  {r.timestamp.substring(0, 10)} / {r.target_currency} {r.foreign_amount.toLocaleString()} (환율: {r.exchange_rate})
+                  {r.timestamp.substring(0, 10)} / {r.target_currency} {r.foreign_amount.toLocaleString()} (환율: {r.exchange_rate}) | {Math.round(r.base_amount).toLocaleString()}원
                 </option>
               ))}
             </select>

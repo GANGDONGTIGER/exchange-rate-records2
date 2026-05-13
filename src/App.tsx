@@ -531,7 +531,7 @@ function App() {
                           <option value="">-- 어떤 매수 건을 파시나요? --</option>
                           {availableBuyOptions.map(opt => (
                               <option key={opt.id} value={opt.id}>
-                                  {opt.timestamp.substring(0, 10)} / {opt.target_currency} {opt.foreign_amount.toLocaleString()} (환율: {opt.exchange_rate})
+                                  {opt.timestamp.substring(0, 10)} / {opt.target_currency} {opt.foreign_amount.toLocaleString()} (환율: {opt.exchange_rate}) | {Math.round(opt.base_amount).toLocaleString()}원
                               </option>
                           ))}
                       </select>
@@ -562,7 +562,7 @@ function App() {
                          <input type="text" inputMode="decimal" name="fee" value={formatDisplayValue(formData.fee)} onChange={handleInputChange} placeholder="예: 5000" style={{ borderColor: '#e67e22' }} />
                       </div>
                   )}    
-                   <div className="fㅜorm-group">
+                   <div className="form-group">
                        <label>원화 환산</label>
                        <input type="text" inputMode="decimal" name="baseAmount" value={formatDisplayValue(formData.baseAmount)} readOnly placeholder="자동 계산" />
                     </div>
