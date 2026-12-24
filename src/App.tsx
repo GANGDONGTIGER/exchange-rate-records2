@@ -448,7 +448,7 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
       {loading && <div id="loading-overlay"><div className="spinner"></div></div>}
 
       <header>
-        <h1>이서👧🏻,다람이네🐻 부자되기</h1>
+        <h1>이서준서네 부자되기</h1>
       </header>
 
       <main>

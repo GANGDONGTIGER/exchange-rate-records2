@@ -97,7 +97,7 @@ export default function Access() {
         <use href="#star" x="46" y="75"/><use href="#star" x="188" y="52"/>
         <circle cx="205" cy="81" r="3" fill="#7ad3b4"/>
       </svg>
-      <h1>우리집 투자 기록</h1>
+      <h1>이서준서네 부자되기</h1>
       <p role="status">{state.message}</p>
       {state.uid ? <>
         <div className="loginUid">내 UID<br/><code>{state.uid}</code></div>
