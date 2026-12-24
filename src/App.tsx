@@ -511,9 +511,19 @@ function App({defaultTrader, logout}: {defaultTrader: 'SW'|'HR', logout:()=>void
       {tools}
       <section className="monthly">
         <div className="row"><h2>월별 실현손익</h2><button className="link" onClick={()=>go('분석')}>최근 6개월 ›</button></div>
-        <div className="bars">{months.map(m=><button key={m.key} onClick={()=>go('분석')} aria-label={m.key+' '+signed(m.value)} title={signed(m.value)}>
-          <span><i style={{top:100*max/(max-min)+'%'}}/><b className={m.value<0?'negative':''} style={{top:100*(max-Math.max(0,m.value))/(max-min)+'%',height:100*Math.abs(m.value)/(max-min)+'%'}}/></span>
-          {m.label}</button>)}</div>
+        <button className="bars" onClick={()=>go('분석')}>
+          {months.map(m=><span key={m.key} className="monthRow">
+            <span>{m.label}</span>
+            <span className="track" aria-hidden="true">
+              <i style={{left:100*(-min)/(max-min)+'%'}}/>
+              <b className={m.value<0?'negative':''} style={{
+                left:100*(Math.min(0,m.value)-min)/(max-min)+'%',
+                width:100*Math.abs(m.value)/(max-min)+'%'
+              }}/>
+            </span>
+            <strong className={m.value>0?'profit':m.value<0?'loss':''}>{signed(m.value)}</strong>
+          </span>)}
+        </button>
       </section>
       {portfolio}
       <LimitStatus limitUsage={calculatedLimitUsage} />
@@ -729,7 +739,7 @@ function App({defaultTrader, logout}: {defaultTrader: 'SW'|'HR', logout:()=>void
               </thead>
               <tbody>
                 {displayedRecords.map(record => {
-                  const isCompleted = analytics.soldBuyIds.includes(record.id.toString()) || record.type === 'sell';
+                  const isSoldBuy = record.type === 'buy' && analytics.soldBuyIds.includes(record.id.toString());
                   
                   let calculatedPL = record.pl; 
                   let linkedBuy = null; 
@@ -743,7 +753,7 @@ function App({defaultTrader, logout}: {defaultTrader: 'SW'|'HR', logout:()=>void
 
                   return (
                     <Fragment key={record.id}>
-                      <tr className={isCompleted ? 'record-completed' : ''}>
+                      <tr className={isSoldBuy ? 'record-completed' : ''}>
                         <td>{record.timestamp.substring(0, 10)}</td>
                         <td>{record.trader}</td>
                         <td>{record.target_currency}</td>
@@ -752,7 +762,7 @@ function App({defaultTrader, logout}: {defaultTrader: 'SW'|'HR', logout:()=>void
                         <td className="record-rate">{Number(record.exchange_rate).toLocaleString()}</td>
                         <td className="record-base-amount">{Math.round(record.base_amount).toLocaleString()}</td>
                         <td style={{ color: record.type === 'buy' ? '#3498db' : '#e74c3c', fontWeight: 'bold' }}>
-                          {record.type === 'buy' ? '매수' : '매도'}
+                          {record.type === 'buy' ? '매수' : '매도'}{isSoldBuy && <span className="soldTag">매도 완료</span>}
                         </td>
                         <td className={`record-pl ${calculatedPL && calculatedPL > 0 ? 'profit' : calculatedPL && calculatedPL < 0 ? 'loss' : ''}`}>
                           {record.type === 'sell' && calculatedPL !== undefined
