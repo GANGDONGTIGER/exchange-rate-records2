@@ -1,0 +1,5 @@
+.accessPanel { max-width: 380px; margin: 14vh auto; padding: 32px 22px; text-align: center; border-radius: 18px; color: #183848; background: white; box-shadow: 0 8px 38px #17385620; overflow-wrap: anywhere; }
+.accessPanel h1 { font-size: 26px; color: #183848; }
+.accessPanel code { user-select: all; }
+.accountBar { display: flex; justify-content: flex-end; align-items: center; font-weight: 600; }
+button.accountAction { background: #08645d; color: white; border: 0; border-radius: 10px; padding: 11px 16px; margin: 6px; cursor: pointer; }

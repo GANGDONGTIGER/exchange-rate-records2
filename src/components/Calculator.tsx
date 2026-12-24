@@ -12,13 +12,14 @@ interface RecordData {
 }
 
 interface CalculatorProps {
+  defaultTrader: string;
   records: RecordData[];
   soldBuyIds: string[];
 }
 
-const Calculator: React.FC<CalculatorProps> = ({ records, soldBuyIds }) => {
+const Calculator: React.FC<CalculatorProps> = ({ records, soldBuyIds, defaultTrader }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedTrader, setSelectedTrader] = useState<string>('SW');
+  const [selectedTrader, setSelectedTrader] = useState<string>(defaultTrader);
   const [selectedBuyId, setSelectedBuyId] = useState<string>('');
 
   const availableBuyRecords = useMemo(() => {

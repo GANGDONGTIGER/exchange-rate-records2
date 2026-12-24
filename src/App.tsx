@@ -119,7 +119,7 @@ const calculateAnalytics = (records: RecordData[]): AnalyticsData => {
 };
 
 
-function App() {
+function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
   const [allRecords, setAllRecords] = useState<RecordData[]>([]); 
   const [records, setRecords] = useState<RecordData[]>([]); 
   const [analytics, setAnalytics] = useState<AnalyticsData>({
@@ -149,7 +149,7 @@ function App() {
 
   const [formData, setFormData] = useState<FormDataState>({
     id: null,
-    trader: '',
+    trader: defaultTrader,
     type: 'buy',
     currency: 'USD',
     // ❌ 기존: new Date().toISOString().substring(0, 10),
@@ -164,8 +164,7 @@ function App() {
 
   // --- 🚀 데이터 불러오기 (Firebase Firestore) ---
   const fetchRecords = async (page: number = 1) => {
-    const hasCache = localStorage.getItem('cached_records');
-    if (!hasCache) setLoading(true);
+    setLoading(true);
     
     try {
       // 파이어베이스에서 시간 역순으로 전체 데이터 가져오기
@@ -191,10 +190,6 @@ function App() {
       setTotalPages(Math.ceil(fetchedData.length / limit) || 1);
       setCurrentPage(page);
       
-      // 초고속 로딩을 위한 캐시 저장 (기존 기능 유지)
-      localStorage.setItem('cached_records', JSON.stringify(paginatedData));
-      localStorage.setItem('cached_analytics', JSON.stringify(newAnalytics));
-      localStorage.setItem('cached_allRecords', JSON.stringify(fetchedData));
       
     } catch (error) {
       console.error("데이터 로드 실패:", error);
@@ -204,17 +199,7 @@ function App() {
     }
   };
 
-  // 앱이 처음 켜질 때 실행되는 마법 (기존 캐싱 로직 유지)
   useEffect(() => {
-    const cachedRecords = localStorage.getItem('cached_records');
-    const cachedAnalytics = localStorage.getItem('cached_analytics');
-    const cachedAll = localStorage.getItem('cached_allRecords');
-
-    if (cachedRecords && cachedAnalytics && cachedAll) {
-      setRecords(JSON.parse(cachedRecords));
-      setAnalytics(JSON.parse(cachedAnalytics));
-      setAllRecords(JSON.parse(cachedAll));
-    }
     fetchRecords(1); 
   }, []);
 
@@ -363,7 +348,7 @@ function App() {
       }
       fetchRecords(currentPage); 
       // ✅ [수정] 폼을 초기화할 때도 getLocalDateString()을 사용하도록 변경!
-      setFormData({ id: null, trader: '', type: 'buy', currency: 'USD', date: getLocalDateString(), foreignAmount: '', exchangeRate: '', baseAmount: '', linkedBuyId: '', fee: '', isLimitIncluded: true });
+      setFormData({ id: null, trader: defaultTrader, type: 'buy', currency: 'USD', date: getLocalDateString(), foreignAmount: '', exchangeRate: '', baseAmount: '', linkedBuyId: '', fee: '', isLimitIncluded: true });
     } catch (error) {
       alert('작업 실패: ' + String(error));
     } finally {
@@ -467,9 +452,9 @@ function App() {
       </header>
 
       <main>
-        <Calculator records={allRecords} soldBuyIds={analytics.soldBuyIds} />
+        <Calculator defaultTrader={defaultTrader} records={allRecords} soldBuyIds={analytics.soldBuyIds} />
 
-        <HoldingsStatus records={allRecords} soldBuyIds={analytics.soldBuyIds} />
+        <HoldingsStatus defaultTrader={defaultTrader} records={allRecords} soldBuyIds={analytics.soldBuyIds} />
 
         <section className="dashboard-section">
           <h2>요약 정보</h2>
@@ -606,7 +591,7 @@ function App() {
               )}
               <button type="submit">{formData.id ? '수정 완료' : '저장하기'}</button>
               {formData.id && (
-                <button type="button" onClick={() => setFormData({ id: null, trader: '', type: 'buy', currency: 'USD', date: getLocalDateString(), foreignAmount: '', exchangeRate: '', baseAmount: '', linkedBuyId: '', fee: '', isLimitIncluded: true })} style={{ marginTop: '10px', background: '#95a5a6' }}>취소</button>)}
+                <button type="button" onClick={() => setFormData({ id: null, trader: defaultTrader, type: 'buy', currency: 'USD', date: getLocalDateString(), foreignAmount: '', exchangeRate: '', baseAmount: '', linkedBuyId: '', fee: '', isLimitIncluded: true })} style={{ marginTop: '10px', background: '#95a5a6' }}>취소</button>)}
             </fieldset>
           </form>
         </section>

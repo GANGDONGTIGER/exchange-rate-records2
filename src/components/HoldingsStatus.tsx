@@ -12,13 +12,14 @@ interface RecordData {
 }
 
 interface HoldingsStatusProps {
+  defaultTrader: string;
   records: RecordData[];
   soldBuyIds: string[];
 }
 
-const HoldingsStatus: React.FC<HoldingsStatusProps> = ({ records, soldBuyIds }) => {
+const HoldingsStatus: React.FC<HoldingsStatusProps> = ({ records, soldBuyIds, defaultTrader }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedTrader, setSelectedTrader] = useState<string>('SW'); // 기본값 SW
+  const [selectedTrader, setSelectedTrader] = useState<string>(defaultTrader);
 
   // 선택된 거래자의 안 팔린(보유 중인) 매수 기록만 모아서 정렬
   const holdingsList = useMemo(() => {
