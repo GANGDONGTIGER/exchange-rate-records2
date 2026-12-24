@@ -1,7 +1,7 @@
 .accountBar { display: flex; justify-content: flex-end; align-items: center; font-weight: 600; }
 button.accountAction { background: #08645d; color: white; border: 0; border-radius: 10px; padding: 11px 16px; margin: 6px; cursor: pointer; }
 
-body:has(.loginPage) { display: block; }
+body:has(.loginPage) { display: block; place-items: normal; }
 .loginPage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
