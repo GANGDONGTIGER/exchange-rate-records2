@@ -1,5 +1,46 @@
-.accessPanel { max-width: 380px; margin: 14vh auto; padding: 32px 22px; text-align: center; border-radius: 18px; color: #183848; background: white; box-shadow: 0 8px 38px #17385620; overflow-wrap: anywhere; }
-.accessPanel h1 { font-size: 26px; color: #183848; }
-.accessPanel code { user-select: all; }
 .accountBar { display: flex; justify-content: flex-end; align-items: center; font-weight: 600; }
 button.accountAction { background: #08645d; color: white; border: 0; border-radius: 10px; padding: 11px 16px; margin: 6px; cursor: pointer; }
+
+body:has(.loginPage) { display: block; }
+.loginPage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  background: radial-gradient(ellipse at 50% 24%, #d6f4e8, transparent 66%), #f4f8f7;
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  word-break: keep-all;
+  text-align: center;
+}
+.loginSheet {
+  width: min(100%, 424px);
+  min-width: 0;
+  padding: 44px clamp(20px, 6vw, 44px) 46px;
+  background: #ffffff;
+  border-radius: 30px;
+  box-shadow: 0 22px 65px #133e3512, 0 2px 6px #133e3505;
+}
+.growthIcon { display: block; width: 196px; max-width: 100%; margin: 0 auto 22px; }
+.loginSheet h1 { font-size: clamp(24px, 6vw, 30px); color: #123d36; letter-spacing: -.05em; line-height: 1.3; }
+.loginSheet p { color: #586b69; font-size: 15px; margin: 10px 0 30px; letter-spacing: -.02em; }
+.loginUid { padding: 12px; background: #f1f7f5; border-radius: 12px; margin-bottom: 16px; font-size: 14px; overflow-wrap: anywhere; }
+.loginUid code { user-select: all; }
+button.googleEntry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px;
+  background: white;
+  border: 1px solid #abb8b6;
+  color: #202c2b;
+  font-weight: 600;
+  font-size: 16px;
+  border-radius: 15px;
+}
+button.googleEntry:hover { background: #f5faf9; border-color: #527c73; }
+button.googleEntry:disabled { opacity: .65; cursor: wait; }
