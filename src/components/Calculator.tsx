@@ -18,7 +18,7 @@ interface CalculatorProps {
 }
 
 const Calculator: React.FC<CalculatorProps> = ({ records, soldBuyIds, defaultTrader }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const [selectedTrader, setSelectedTrader] = useState<string>(defaultTrader);
   const [selectedBuyId, setSelectedBuyId] = useState<string>('');
 
@@ -69,8 +69,8 @@ const Calculator: React.FC<CalculatorProps> = ({ records, soldBuyIds, defaultTra
           <div className="form-group">
             <label>거래자</label>
             <div className="button-group">
-                <button onClick={() => setSelectedTrader('SW')} className={`btn-trader ${selectedTrader === 'SW' ? 'active' : ''}`}>SW</button>
-                <button onClick={() => setSelectedTrader('HR')} className={`btn-trader ${selectedTrader === 'HR' ? 'active' : ''}`}>HR</button>
+                <button onClick={() => {setSelectedTrader('SW'); setSelectedBuyId('')}} className={`btn-trader ${selectedTrader === 'SW' ? 'active' : ''}`}>SW</button>
+                <button onClick={() => {setSelectedTrader('HR'); setSelectedBuyId('')}} className={`btn-trader ${selectedTrader === 'HR' ? 'active' : ''}`}>HR</button>
             </div>
           </div>
           

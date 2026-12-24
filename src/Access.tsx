@@ -67,36 +67,11 @@ export default function Access() {
 
   const exit = <button className="accountAction" onClick={logout} disabled={state.busy}>로그아웃</button>
   if (state.role) return <>
-    <div className="accountBar">{state.role} 계정 {exit}</div>
-    <App key={state.uid} defaultTrader={state.role} />
+    <App key={state.uid} logout={logout} defaultTrader={state.role} />
   </>
   return <main className="loginPage" lang="ko">
     <div className="loginSheet">
-      <svg className="growthIcon" viewBox="0 0 240 156" aria-hidden="true">
-        <defs>
-          <linearGradient id="gold"><stop stopColor="#df8919"/><stop offset=".3" stopColor="#ffca53"/><stop offset="1" stopColor="#ee9e23"/></linearGradient>
-          <linearGradient id="leaf" x2="1" y2="1"><stop stopColor="#58d6a6"/><stop offset="1" stopColor="#007357"/></linearGradient>
-          <g id="coin">
-            <path fill="url(#gold)" d="M-44 0v10a44 13 0 0 0 88 0V0Z"/>
-            <ellipse rx="44" ry="13" fill="#fff0ae"/>
-            <ellipse rx="41" ry="11" fill="#ffd467"/>
-          </g>
-          <path id="star" d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11" fill="#f4b537"/>
-        </defs>
-        <ellipse cx="120" cy="134" rx="90" ry="11" fill="#daf1e6"/>
-        <use href="#coin" x="112" y="112"/>
-        <use href="#coin" x="112" y="98"/>
-        <use href="#coin" x="112" y="84"/>
-        <path d="M112 84Q109 55 133 35M114 63L95 48" fill="none" stroke="#087759" strokeWidth="5" strokeLinecap="round"/>
-        <path d="M119 53Q111 11 168 9Q167 59 119 53" fill="url(#leaf)"/>
-        <path d="M110 61Q65 65 63 25Q110 22 110 61" fill="#26b891"/>
-        <path d="M119 53L148 27M110 61L82 40" stroke="#006c51" strokeWidth="3" strokeLinecap="round" opacity=".5"/>
-        <circle cx="162" cy="108" r="31" fill="#e99924"/>
-        <circle cx="159" cy="106" r="30" fill="#ffde77" stroke="#fff2b1" strokeWidth="3"/>
-        <path d="M145 96l7 21 7-21 7 21 7-21M143 105h32" stroke="#b36b09" strokeWidth="3.6" fill="none" strokeLinejoin="round" strokeLinecap="round"/>
-        <use href="#star" x="46" y="75"/><use href="#star" x="188" y="52"/>
-        <circle cx="205" cy="81" r="3" fill="#7ad3b4"/>
-      </svg>
+      <div className="wallet" aria-hidden="true"><svg viewBox="0 0 180 90"><path d="M18 76L67 34L98 53L160 8M129 8H160V39" fill="none" stroke="white" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/></svg></div>
       <h1>이서준서네 부자되기</h1>
       <p role="status">{state.message}</p>
       {state.uid ? <>

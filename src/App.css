@@ -1,676 +1,120 @@
-/* CSS 파일 맨 윗줄에 폰트 불러오기 추가 */
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
-
-/* 전체 기본 폰트 및 배경색 변경 */
-body {
-  font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
-  background-color: #f5f7fa; /* 눈이 편안한 아주 연한 회색 배경 */
-  color: #333333;
-}
-
-h1, h2, h3 {
-  font-weight: 700;
-  letter-spacing: -0.5px; /* 제목 자간을 살짝 좁혀주면 훨씬 세련돼 보입니다 */
-}
-
-/* =========================================
-   1. 기본 초기화 및 글로벌 설정 (원본 유지)
-   ========================================= */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent; /* 모바일 터치 하이라이트 제거 */
-}
-
-body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    background-color: #f4f7f9;
-    color: #333;
-    line-height: 1.6;
-    -webkit-overflow-scrolling: touch; /* 모바일 스크롤 부드럽게 */
-}
-
-#app {
-    max-width: 1000px;
-    margin: 40px auto;
-    padding: 20px 30px;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    min-height: 100vh;
-}
-
-header h1 {
-    text-align: center;
-    color: #2c3e50;
-    margin-bottom: 30px;
-    word-break: keep-all; /* 모바일에서 제목 단어 단위 줄바꿈 */
-}
-
-/* =========================================
-   2. 섹션 공통 스타일
-   ========================================= */
-section {
-    margin-bottom: 40px;
-}
-
-h2 {
-    font-size: 1.2rem;
-    margin-bottom: 15px;
-    padding-bottom: 10px;
-    border-bottom: 2px solid #eee;
-    color: #34495e;
-}
-
-/* =========================================
-   3. 대시보드 (요약 정보)
-   ========================================= */
-.dashboard-section {
-    margin-bottom: 40px;
-}
-
-.dashboard-grid {
-    display: grid;
-    /* 반응형 그리드: 최소 200px, 공간 남으면 늘어남 */
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-}
-
-.dashboard-item {
-    background-color: #f9f9f9;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    padding: 20px;
-    text-align: center;
-}
-
-.dashboard-item h3 {
-    font-size: 1em;
-    color: #555;
-    margin-bottom: 10px;
-}
-
-.dashboard-item > p, 
-.dashboard-item > div {
-    font-size: 1.2em;
-    font-weight: bold;
-    color: #2c3e50;
-}
-
-.profit { color: #e74c3c !important; }
-.loss { color: #3498db !important; }
-
-/* =========================================
-   4. 한도 현황 (막대그래프)
-   ========================================= */
-.limit-dashboard-section {
-    margin-bottom: 40px;
-}
-
-.limit-container {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap; /* 화면 좁으면 줄바꿈 */
-}
-
-.limit-item {
-    flex: 1;
-    min-width: 300px; /* 너무 좁아지지 않게 방어 */
-    background-color: #fdfdfd;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    padding: 20px;
-}
-
-.limit-item h3 {
-    text-align: center;
-    margin-bottom: 20px;
-    font-size: 1.1em;
-    color: #555;
-}
-
-.limit-tracker {
-    display: flex;
-    align-items: center;
-    margin-bottom: 15px;
-    gap: 10px;
-}
-
-.tracker-label {
-    width: 40px;
-    font-weight: bold;
-    flex-shrink: 0;
-}
-
-.progress-bar-container {
-    flex-grow: 1;
-    height: 28px;
-    background-color: #e0e0e0;
-    border-radius: 5px;
-    overflow: hidden; /* 내부 채움이 삐져나가지 않게 */
-}
-
-.progress-bar-fill {
-    height: 100%;
-    /* width는 React 인라인 스타일로 제어됨 */
-    background-color: #3498db;
-    border-radius: 5px;
-    transition: width 0.5s ease-in-out;
-}
-
-.tracker-remaining {
-    width: 130px;
-    flex-shrink: 0;
-    text-align: right;
-    font-size: 0.9em;
-    font-weight: bold;
-    color: #555;
-}
-
-/* =========================================
-   5. 월별 손익 추이 (차트)
-   ========================================= */
-.trend-section {
-    margin-bottom: 40px;
-}
-
-.chart-wrapper {
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    background-color: #fff;
-    padding: 20px;
-}
-
-.chart-scroll-container {
-    width: 100%;
-    overflow-x: auto; /* 가로 스크롤 핵심 */
-    padding-bottom: 5px;
-}
-
-.chart-content {
-    height: 300px;
-    /* min-width는 React 컴포넌트에서 데이터 개수에 따라 인라인으로 지정됨 */
-}
-
-/* =========================================
-   6. 입력 폼 및 버튼
-   ========================================= */
-.form-section fieldset {
-    border: 1px solid #e0e0e0;
-    border-radius: 5px;
-    padding: 20px;
-}
-
-.form-section legend {
-    font-weight: bold;
-    font-size: 1.2em;
-    padding: 0 10px;
-    color: #34495e;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column; /* 모바일 우선: 라벨 위, 입력창 아래 */
-    margin-bottom: 15px;
-}
-
-/* PC에서는 가로 배치 */
-@media (min-width: 769px) {
-    .form-group {
-        flex-direction: row;
-        align-items: center;
-    }
-    .form-group label {
-        width: 120px;
-        margin-bottom: 0;
-        padding-right: 15px;
-    }
-}
-
-.form-group label {
-    font-weight: 500;
-    margin-bottom: 5px; /* 모바일용 마진 */
-}
-
-input[type="text"],
-input[type="date"],
-select,
-textarea {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 16px; /* iOS 확대 방지 */
-    height: 42px;
-}
-
-/* 버튼 그룹 (trader, currency, type) */
-.button-group {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap; /* 줄바꿈 허용 */
-    width: 100%;
-}
-
-.btn-trader,
-.btn-type,
-.btn-currency {
-    flex: 1; /* 균등 분할 */
-    min-width: 70px; /* 최소 너비 */
-    padding: 10px;
-    font-size: 1em;
-    font-weight: bold;
-    border: 1px solid #ccc;
-    background-color: #f9f9f9;
-    color: #555;
-    border-radius: 4px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.btn-currency {
-    flex: 1 1 80px; /* 통화 버튼은 조금 더 넓게 */
-}
-
-.btn-trader.active,
-.btn-type.active,
-.btn-currency.active {
-    background-color: #34495e;
-    color: white;
-    border-color: #34495e;
-}
-
-/* 저장 버튼 */
-button[type="submit"], button[type="button"] {
-    width: 100%;
-    padding: 12px;
-    margin-top: 10px;
-    background-color: #3498db;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    font-size: 1.1em;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-/* 폼 내부 가로 배치 (금액, 환율 등) */
-.form-row {
-    display: flex;
-    gap: 20px;
-}
-
-.form-row .form-group {
-    flex: 1;
-}
-
-/* =========================================
-   7. 환율 계산기
-   ========================================= */
-.calculator-section {
-    margin-bottom: 40px;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    background-color: #fff;
-    overflow: hidden;
-}
-
-.accordion-toggle {
-    width: 100%;
-    background-color: #f9f9f9;
-    border: none;
-    padding: 15px 20px;
-    font-size: 1.1em;
-    font-weight: bold;
-    color: #34495e;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-/* 계산기 내부 시나리오 바 */
-.h-bar-row {
-    display: flex;
-    align-items: center;
-    margin-bottom: 8px;
-    gap: 10px;
-}
-
-.h-bar-label {
-    width: 60px;
-    text-align: right;
-    font-size: 0.9em;
-    color: #7f8c8d;
-    flex-shrink: 0;
-}
-
-.h-bar-container {
-    flex-grow: 1;
-    height: 24px;
-    background-color: #f0f0f0;
-    border-radius: 3px;
-}
-
-.h-bar-fill {
-    height: 100%;
-    color: white;
-    font-size: 0.8em;
-    line-height: 24px;
-    text-align: right;
-    padding-right: 5px;
-    white-space: nowrap;
-    transition: width 0.5s ease;
-}
-
-.h-bar-fill.profit { background-color: #e74c3c; }
-.h-bar-fill.loss { background-color: #3498db; }
-
-/* =========================================
-   8. 거래 내역 (테이블 & 필터)
-   ========================================= */
-.list-section {
-    margin-top: 40px;
-}
-
-.filter-controls {
-    margin-bottom: 15px;
-    display: flex;
-    gap: 8px;
-}
-
-.filter-btn {
-    padding: 6px 15px;
-    border: 1px solid #ddd;
-    background-color: #f9f9f9;
-    border-radius: 20px;
-    cursor: pointer;
-    font-size: 0.95em;
-    color: #555;
-}
-
-.filter-btn.active {
-    background-color: #34495e;
-    color: white;
-    font-weight: bold;
-}
-
-.table-container {
-    width: 100%;
-    overflow-x: auto; /* 테이블 가로 스크롤 */
-    -webkit-overflow-scrolling: touch;
-}
-
-.record-table {
-    width: 100%;
-    min-width: 600px; /* 최소 너비 보장 (찌그러짐 방지) */
-    border-collapse: collapse;
-    font-size: 0.95em;
-}
-
-.record-table th, .record-table td {
-    padding: 12px 10px;
-    border-bottom: 1px solid #ddd;
-    text-align: center;
-    white-space: nowrap;
-}
-
-.record-table th {
-    background-color: #f2f2f2;
-    font-weight: 600;
-    color: #555;
-}
-
-.record-completed td {
-    text-decoration: line-through;
-    color: #95a5a6;
-}
-
-.pagination-controls {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
-    margin-top: 20px;
-}
-
-.pagination-controls button {
-    width: auto;
-    padding: 8px 16px;
-    background-color: #fff;
-    border: 1px solid #ddd;
-    color: #333;
-}
-
-/* =========================================
-   9. 로딩 및 유틸리티
-   ========================================= */
-#loading-overlay {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background-color: rgba(255, 255, 255, 0.7);
-    display: flex; justify-content: center; align-items: center;
-    z-index: 9999;
-}
-
-.spinner {
-    width: 50px; height: 50px;
-    border: 5px solid #f3f3f3;
-    border-top: 5px solid #3498db;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
-/* =========================================
-   10. 모바일 반응형 (최종 오버라이드)
-   ========================================= */
-@media (max-width: 768px) {
-    #app {
-        margin: 10px auto;
-        padding: 15px;
-        width: 100%; /* 화면 꽉 차게 */
-        box-shadow: none; /* 모바일은 평평하게 */
-    }
-
-    /* 폼 관련 */
-    .form-row {
-        flex-direction: column; /* 가로 배치된 입력창 세로로 */
-        gap: 0;
-    }
-
-    /* 대시보드 */
-    .dashboard-grid {
-        grid-template-columns: 1fr 1fr; /* 2열 배치 */
-    }
-
-    /* 한도 현황 */
-    .limit-container {
-        flex-direction: column;
-    }
-    
-    .limit-item {
-        min-width: 0; /* flex 자식 넘침 방지 */
-        width: 100%;
-    }
-
-    /* 계산기 */
-    #calc-results-container div[style*="display: flex"] {
-        flex-direction: column; /* 계산기 결과 차트 세로 배치 */
-    }
-}
-
-/* src/App.css 맨 마지막에 붙여넣으세요 */
-
-/* =========================================
-   [긴급 수정] 모바일 화면 짤림/확대 방지 코드
-   ========================================= */
-@media (max-width: 768px) {
-    /* 1. 전체 컨테이너 여백 축소 */
-    #app {
-        margin: 0;           /* 바깥 여백 제거 */
-        padding: 15px 10px;  /* 내부 여백: 상하 15px, 좌우 10px (확 줄임) */
-        width: 100%;         /* 너비 100% 강제 */
-        max-width: 100vw;    /* 화면 너비 초과 금지 */
-        border-radius: 0;    /* 모바일에서는 둥근 모서리 제거 */
-        box-shadow: none;    /* 그림자 제거 */
-        overflow-x: hidden;  /* 가로 스크롤 방지 */
-    }
-
-    /* 2. 제목 글자 크기 줄임 (스크린샷에서 너무 큼) */
-    header h1 {
-        font-size: 1.3rem;
-        margin-bottom: 20px;
-    }
-
-    /* 3. 박스들의 최소 너비 강제 해제 (제일 중요!) */
-    .dashboard-item,
-    .limit-item,
-    .chart-wrapper {
-        min-width: 0 !important; /* 강제로 최소 너비 없앰 */
-        width: 100% !important;  /* 부모 크기에 딱 맞춤 */
-        margin-bottom: 15px;     /* 박스 간 간격 */
-    }
-
-    /* 4. 내부 패딩도 살짝 줄임 */
-    .dashboard-item, 
-    .limit-item {
-        padding: 15px 10px; /* 내부 여백 축소 */
-    }
-
-    /* 5. 요약 정보 숫자 크기 조정 */
-    .dashboard-item p, 
-    .dashboard-item div {
-        font-size: 1.1rem; /* 숫자가 너무 커서 줄바꿈 되는 것 방지 */
-        word-break: break-all;
-    }
-
-    /* 6. 한도 현황 내부 게이지 조정 */
-    .limit-tracker {
-        gap: 5px; /* 간격 좁힘 */
-    }
-    .tracker-remaining {
-        width: auto; /* 고정 너비 해제 */
-        font-size: 0.8rem;
-    }   
-}
-/* =========================================
-   [수정] 환율 계산기 막대그래프 글자 가독성 & 비율 개선
-   ========================================= */
-
-/* 수익 막대: 배경은 빨강, 글씨는 강제 흰색 */
-.h-bar-fill.profit {
-    background-color: #e74c3c;
-    color: white !important; 
-}
-
-/* 손실 막대: 배경은 파랑, 글씨는 강제 흰색 */
-.h-bar-fill.loss {
-    background-color: #3498db;
-    color: white !important; 
-}
-
-/* 👇 여기서부터가 변경된 핵심 코드입니다 👇 */
-/* 막대 공통: 비율 붕괴 원인 제거 및 정렬 변경 */
-.h-bar-fill {
-    min-width: 0 !important; /* 강제로 늘리던 조건을 없애서 비율 100% 정상화 */
-    text-align: left !important; /* 오른쪽 끝이 아닌 왼쪽 끝에서 글씨 시작 */
-    padding-left: 8px !important; /* 왼쪽 여백 */
-    padding-right: 0 !important;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7); /* 회색 배경으로 삐져나가도 잘 보이도록 그림자를 더 진하게 */
-    overflow: visible !important; /* 글씨가 밖으로 나가도 안 잘리게 허용 */
-}
-
-/* 거래자, 통화, 매수/매도 선택 버튼 (알약 모양) */
-.button-group button {
-  background-color: #e9ecef;
-  color: #495057;
-  border-radius: 20px; /* 완전한 둥근 모서리 */
-  padding: 8px 18px;
-  margin: 4px;
-  border: none;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease-in-out; /* 애니메이션 효과 */
-}
-
-/* 마우스 올렸을 때 살짝 떠오르는 효과 */
-.button-group button:hover {
-  background-color: #dee2e6;
-  transform: translateY(-2px);
-}
-
-/* 선택(Active) 되었을 때의 강조 효과 */
-.button-group button.active {
-  background-color: #3498db;
-  color: white;
-  box-shadow: 0 4px 10px rgba(52, 152, 219, 0.4); /* 파란색 은은한 그림자 */
-  transform: translateY(-2px);
-}
-
-/* 각 구역(Section) 공통 스타일 */
-.dashboard-section, 
-.form-section fieldset, 
-.list-section, 
-.limit-dashboard-section, 
-.calculator-section {
-  background-color: #ffffff;
-  border: none;
-  border-radius: 16px; /* 둥근 모서리 */
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04); /* 아주 연한 그림자 */
-  padding: 25px;
-  margin-bottom: 25px;
-}
-
-/* 요약 정보 박스들 (총 실현 손익 등) */
-.dashboard-item {
-  background: #f8f9fa;
-  border-radius: 12px;
-  padding: 20px;
-  border: 1px solid #f1f3f5;
-  transition: transform 0.2s ease;
-}
-
-.dashboard-item:hover {
-  transform: translateY(-5px); /* 마우스 올리면 카드 전체가 위로 살짝 올라감 */
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
-}
-
-input[type="text"], 
-input[type="date"], 
-select {
-  border: 1px solid #ced4da;
-  border-radius: 8px; /* 모서리 둥글게 */
-  padding: 12px 14px;
-  font-size: 15px;
-  font-family: inherit; /* 입력창에도 폰트 적용 */
-  transition: all 0.2s ease;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-/* 입력칸 클릭했을 때 예쁜 파란색 띠 생성 */
-input:focus, select:focus {
-  outline: none;
-  border-color: #3498db;
-  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
-}
-/* ✅ 당일 손익 텍스트 꾸미기 */
-.today-pl {
-  font-size: 12px; /* 기존 금액 폰트보다 작게 */
-  font-weight: 600;
-  margin-top: 4px; /* 위 금액과 살짝 띄우기 */
-  margin-bottom: 0;
-}
-
-/* * 참고: 기존 코드에 있는 .profit 과 .loss 클래스를 같이 썼기 때문에, 
- * 만약 앱 전체에서 수익이 빨강, 손실이 파랑으로 설정되어 있다면 자동으로 색상이 입혀집니다.
- * (혹시 명확하게 한 번 더 박아두고 싶으시다면 아래 코드를 써주세요!) 
- */
-.today-pl.profit {
-  color: #e74c3c; /* 빨간색 (+) */
-}
-.today-pl.loss {
-  color: #3498db; /* 파란색 (-) */
+#app{max-width:980px;margin:auto;padding:0 16px calc(105px + env(safe-area-inset-bottom))}
+header,.row,.asset,.duo,.tools,nav,.menu button,.accordion-toggle,.button-group,.filter-controls,.pagination-controls,.form-row,.h-bar-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:19px 4px 16px}
+header button:first-child{display:flex;align-items:center;gap:13px}
+.mark{display:inline-block;background:var(--blue);height:12px;width:6px;transform:skew(-14deg);border-radius:2px;box-shadow:9px -3px #568afa,9px 0 #568afa,18px -9px #90b3ff,18px 0 #90b3ff;margin:6px 18px 0 2px}
+h1{font-size:18px;letter-spacing:-.05em}
+.avatar{background:white;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;font-size:13px}
+main{max-width:700px;margin:auto}
+main:has(.overview,.list-section){max-width:none}
+section,.hero{margin-bottom:13px;padding:19px;background:white;border-radius:22px;box-shadow:0 2px 6px #172c5204}
+h2,.accordion-toggle,legend{font-size:18px;font-weight:750;letter-spacing:-.04em}
+h3{font-size:14px;margin:17px 0 12px}
+small,.empty{color:var(--muted);font-size:13px}
+.empty{text-align:center;padding:22px 0}
+.link{color:var(--blue);font-size:13px;padding:5px 0}
+.hero,.wallet{background:linear-gradient(118deg,#163fc1,#2963f4 57%,#4180fc);position:relative;overflow:hidden;isolation:isolate}
+.hero:before,.wallet:before{content:"";position:absolute;z-index:-1;right:-134px;top:-134px;width:255px;height:255px;border-radius:50%;border:1px solid #ffffff42;box-shadow:0 0 0 20px #ffffff0c,0 0 0 42px #ffffff0a,0 0 0 66px #ffffff09,0 0 0 94px #ffffff08}
+.hero{color:#eff5ff;padding:22px;font-size:13px;box-shadow:0 9px 20px #1445c51a}
+.hero strong,.hero b{display:block;color:white;letter-spacing:-.045em}
+.hero strong{font-size:clamp(26px,7.6vw,34px);margin:3px 0 18px}
+.duo>div,.tools button,.button-group button,.filter-btn,.form-row>div,nav button{flex:1}
+.duo b{font-size:clamp(15px,4.1vw,18px);margin-top:2px}
+.tools{margin-bottom:13px}
+.tools button,.pagination-controls button,.button-group button,.filter-btn{background:white;border-radius:13px;font-size:14px;min-height:46px;padding:6px 2px}
+.tools button:first-child,button[type=submit]{background:var(--blue);color:white}
+.bars{display:flex;margin-top:14px;gap:3%}
+.bars button{flex:1;color:var(--muted);font-size:12px}
+.bars span{position:relative;display:block;height:88px;margin:0 0 10px}
+.bars i,.bars b{position:absolute;left:0;right:0;border-radius:6px 6px 2px 2px}
+.bars i{height:1px;background:var(--line)}
+.bars b{background:#c8d9ff}
+.bars button:last-child b,.bars button:hover b{background:var(--blue)}
+.bars b.negative{border-radius:2px 2px 6px 6px;background:#7996cf}
+.asset,.detail{padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.asset:last-child,.detail:last-child{border:0;padding-bottom:0}
+.asset span{display:grid;place-items:center;background:#e8efff;color:#285cca;font-weight:750;font-size:17px;border-radius:50%;width:37px;height:37px;flex-shrink:0}
+.asset:nth-child(odd) span{color:#bb542f;background:#ffefe7}
+.asset div{flex:1}
+.asset small{display:block;margin-top:3px;font-size:12px}
+.asset>b{max-width:46%;text-align:right}
+.progress-bar-container,.h-bar-container{background:#edf2fb;border-radius:12px;height:9px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:12px}
+nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,700px);border:1px solid var(--line);border-bottom:none;background:#fff;padding:10px 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px #19376908}
+nav button{color:var(--muted);font-size:12px;min-height:46px}
+nav svg{display:block;margin:0 auto 4px}
+nav button[aria-current]{color:var(--blue)}
+.menu button,.accordion-toggle{width:100%;padding:15px 2px;text-align:left;border-bottom:1px solid var(--line)}
+.menu span,.accordion-toggle span{color:#8997ae}
+.menu button:last-child{border:none;color:#c7344b}
+.accordion-toggle{padding-top:0}
+.accordion-toggle span{font-size:12px}
+fieldset{border:0}
+legend{margin-bottom:5px}
+.form-group,.filter-controls{margin:15px 0}
+.form-group label{display:block;color:#506079;font-weight:650;margin-bottom:7px;font-size:14px}
+.button-group,.filter-controls{background:#f1f4fa;border-radius:14px;padding:4px;gap:3px}
+.button-group:has(.btn-currency){display:grid;grid-template-columns:repeat(5,1fr)}
+.button-group button,.filter-btn{color:#58677f;background:none;min-height:40px;border-radius:10px}
+.button-group .active,.filter-btn.active{background:white;color:var(--blue);box-shadow:0 2px 6px #192e5615}
+.form-row .form-group{margin:0}
+input,select{width:100%;min-height:48px;background:#f3f6fb;border-radius:13px;padding:10px 12px;font-size:16px}
+input[readonly]{color:var(--blue);font-weight:bold}
+form button[type=submit],fieldset>button{width:100%;border-radius:14px;padding:14px;font-size:16px;color:white}
+.rates select{max-width:42%;padding:7px!important}
+.chart-scroll-container,.table-container,#calculator-content{overflow-x:auto}
+.chart-wrapper{margin-top:20px}
+table{border-collapse:collapse;width:100%;text-align:center;font-size:13px}
+th,td{padding:13px 3px;border-bottom:1px solid var(--line)}
+th,.linked-buy-row,.record-completed{color:var(--muted)}
+.record-table{white-space:nowrap}
+.record-actions button,.pagination-controls button{padding:8px;background:#f0f4fb;border-radius:9px;color:var(--blue)}
+.record-actions .delete-btn{color:#bc3450;margin-left:5px}
+.profit{color:#d33453}
+.loss{color:#2059db}
+.linked-buy-row{background:#f6f8fc;font-size:12px}
+.pagination-controls{margin-top:18px}
+.pagination-controls button{padding:9px 17px}
+.h-bar-row{font-size:13px;margin-top:12px}
+.h-bar-container{flex:1;height:auto;overflow:visible}
+.h-bar-fill{padding:4px 7px;white-space:nowrap;border-radius:9px;background:#ffdae1}
+.h-bar-fill.loss{background:#cddfff}
+#loading-overlay{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#edf3ffb0}
+.spinner{width:36px;height:36px;border:4px solid #d2e1ff;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){main{animation:enter .18s ease-out}@keyframes enter{from{opacity:.45;transform:translateY(4px)}}}
+@media(min-width:800px){
+  .overview{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .overview>*{margin:0}
+  .monthly{grid-column:2;grid-row:1/3}
+  .bars span{height:155px}
+  .overview .hero{padding:23px 28px}
+  section{padding:25px}
+  nav{border-radius:26px;bottom:16px;border-bottom:1px solid var(--line)}
+  header{padding:25px 4px}
+  h1{font-size:21px}
+}
+@media(max-width:799px){
+  .calculator-row{flex-direction:column}
+  .record-table,.record-table tbody{display:block;white-space:normal}
+  .record-table thead{display:none}
+  .record-table tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+  .record-table td{border:none;padding:3px;text-align:right}
+  .record-table td:nth-child(odd){text-align:left}
+  .record-table td:nth-child(3){font-weight:bold;font-size:16px}
+  .record-table td:nth-child(4):before{content:"수량 "}
+  .record-table td:nth-child(5):before{content:"환율 "}
+  .record-table td:nth-child(6):after{content:"원"}
+  .record-table td:nth-child(8):before{content:"손익 "}
+  .record-table .record-actions{grid-column:1/-1;text-align:right}
+  .record-table .linked-buy-row{display:block;padding:8px;border-radius:10px}
+  .linked-buy-row td{display:block;text-align:left!important}
+  #calculator-content table{min-width:325px}
+}
+@media(max-width:370px){
+  #app{padding-inline:10px}
+  section,.hero{padding:15px}
+  .tools button,.btn-currency{font-size:12px!important}
+  .form-row{display:block}
+  .form-row .form-group{margin-bottom:14px}
 }

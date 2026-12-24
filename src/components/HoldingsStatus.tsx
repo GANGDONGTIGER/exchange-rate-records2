@@ -18,7 +18,7 @@ interface HoldingsStatusProps {
 }
 
 const HoldingsStatus: React.FC<HoldingsStatusProps> = ({ records, soldBuyIds, defaultTrader }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const [selectedTrader, setSelectedTrader] = useState<string>(defaultTrader);
 
   // 선택된 거래자의 안 팔린(보유 중인) 매수 기록만 모아서 정렬

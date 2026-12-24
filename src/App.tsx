@@ -119,9 +119,27 @@ const calculateAnalytics = (records: RecordData[]): AnalyticsData => {
 };
 
 
-function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
+
+const navItems = [
+  ['홈','M3 10L12 3L21 10V21H15V14H9V21H3Z'],
+  ['자산','M12 3A9 9 0 1 0 21 12H12ZM15 2V9H22A9 9 0 0 0 15 2Z'],
+  ['내역','M4 4H20V21H4ZM8 9H16M8 15H14'],
+  ['분석','M4 20V13M12 20V4M20 20V9'],
+  ['더보기','M3 6H21M3 12H21M3 18H21']
+] as const
+type Screen = typeof navItems[number][0] | '거래 기록' | '환전 한도' | '환율 계산기'
+const won = (value: number) => Math.round(value).toLocaleString('ko-KR') + '원'
+const signed = (value: number) => (value > 0 ? '+' : '') + won(value)
+const signs: Record<string,string> = {USD:'$', JPY:'¥', EUR:'€', BTC:'₿', 주식:'주', CAD:'C$', AUD:'A$', NZD:'NZ', HKD:'HK', SGD:'S$'}
+
+function App({defaultTrader, logout}: {defaultTrader: 'SW'|'HR', logout:()=>void}) {
+  const [screen, setScreen] = useState<Screen>('홈')
+  function go(next: Screen) {
+    if (screen === '거래 기록' && next !== screen && formData.id) setFormData(freshForm())
+    setScreen(next)
+    window.scrollTo(0,0)
+  }
   const [allRecords, setAllRecords] = useState<RecordData[]>([]); 
-  const [records, setRecords] = useState<RecordData[]>([]); 
   const [analytics, setAnalytics] = useState<AnalyticsData>({
     totalPL: 0, 
     currentMonthPL: 0,
@@ -134,8 +152,7 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
   });
   
   const [loading, setLoading] = useState<boolean>(false);
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [totalPages, setTotalPages] = useState<number>(1);
+  const [pageNumber, setCurrentPage] = useState(1)
   const [filterTrader, setFilterTrader] = useState<string>('all');
 
 // ✅ [추가] 영국 시간이 아닌, 내 기기의 '정확한 로컬(한국) 날짜'를 뽑아내는 함수
@@ -147,7 +164,7 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
     return `${year}-${month}-${day}`;
   };
 
-  const [formData, setFormData] = useState<FormDataState>({
+  const freshForm = (): FormDataState => ({
     id: null,
     trader: defaultTrader,
     type: 'buy',
@@ -161,6 +178,8 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
     fee: '', 
     isLimitIncluded: true
   });
+
+  const [formData, setFormData] = useState<FormDataState>(freshForm)
 
   // --- 🚀 데이터 불러오기 (Firebase Firestore) ---
   const fetchRecords = async (page: number = 1) => {
@@ -177,18 +196,10 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
       })) as RecordData[];
 
       // 프론트엔드 연산기로 통계 도출
-      const newAnalytics = calculateAnalytics(fetchedData);
-      
-      // 페이지네이션 처리 (클라이언트)
-      const limit = 50;
-      const offset = (page - 1) * limit;
-      const paginatedData = fetchedData.slice(offset, offset + limit);
-      
-      setAllRecords(fetchedData);
-      setRecords(paginatedData);
-      setAnalytics(newAnalytics);
-      setTotalPages(Math.ceil(fetchedData.length / limit) || 1);
-      setCurrentPage(page);
+
+      setAllRecords(fetchedData)
+      setAnalytics(calculateAnalytics(fetchedData))
+      setCurrentPage(page)
       
       
     } catch (error) {
@@ -346,9 +357,12 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
         await addDoc(collection(db, 'records'), payload);
         alert('저장되었습니다!');
       }
-      fetchRecords(currentPage); 
+
+      await fetchRecords(isUpdate ? currentPage : 1)
+      if (!isUpdate) setFilterTrader('all')
+      go('내역')
       // ✅ [수정] 폼을 초기화할 때도 getLocalDateString()을 사용하도록 변경!
-      setFormData({ id: null, trader: defaultTrader, type: 'buy', currency: 'USD', date: getLocalDateString(), foreignAmount: '', exchangeRate: '', baseAmount: '', linkedBuyId: '', fee: '', isLimitIncluded: true });
+      setFormData(freshForm());
     } catch (error) {
       alert('작업 실패: ' + String(error));
     } finally {
@@ -363,7 +377,7 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
     try {
         await deleteDoc(doc(db, 'records', id));
         alert("삭제되었습니다.");
-        fetchRecords(currentPage);
+        await fetchRecords(currentPage);
     } catch(e) {
         alert("삭제 실패");
     } finally {
@@ -389,7 +403,8 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
         fee: record.fee ? record.fee.toString() : '',
         isLimitIncluded: record.isLimitIncluded !== false // 기존 데이터는 undefined이므로 true로 간주
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    go('거래 기록')
   };
 
   const formatDisplayValue = (value: string | number) => {
@@ -401,9 +416,15 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
       return parts.length > 1 ? `${parts[0]}.${parts[1]}` : parts[0];
   };
 
-  const displayedRecords = filterTrader === 'all' 
-    ? records 
-    : records.filter(r => r.trader === filterTrader);
+
+  const history = filterTrader === 'all' ? allRecords : allRecords.filter(r => r.trader === filterTrader)
+  const totalPages = Math.max(1, Math.ceil(history.length / 50))
+  const currentPage = Math.min(pageNumber, totalPages)
+  const displayedRecords = history.slice((currentPage-1)*50, currentPage*50)
+  function filterBy(trader: string) {
+    setFilterTrader(trader)
+    setCurrentPage(1)
+  }
 
 
   // ------------------------------------------------------------------
@@ -443,51 +464,85 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
   }, [allRecords, selectedChartCurrency]);
   // ------------------------------------------------------------------
 
-  return (
-    <div id="app">
-      {loading && <div id="loading-overlay"><div className="spinner"></div></div>}
 
-      <header>
-        <h1>이서준서네 부자되기</h1>
-      </header>
-
-      <main>
-        <Calculator defaultTrader={defaultTrader} records={allRecords} soldBuyIds={analytics.soldBuyIds} />
-
+  const months = Array.from({length:6},(_,i)=>{
+    const now = new Date()
+    const date = new Date(now.getFullYear(),now.getMonth()-5+i,1)
+    const key = date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')
+    return {key, label:date.getMonth()+1+'월', value:analytics.monthlyPL[key] ?? 0}
+  })
+  const max = Math.max(1,...months.map(m=>m.value))
+  const min = Math.min(0,...months.map(m=>m.value))
+  const assets = useMemo(()=>{
+    const costs = new Map<string,number>()
+    const sold = new Set(analytics.soldBuyIds)
+    allRecords.forEach(r=>{
+      if (r.type==='buy' && !sold.has(r.id)) costs.set(r.target_currency,(costs.get(r.target_currency)??0)+r.base_amount)
+    })
+    return [...costs].sort((a,b)=>b[1]-a[1])
+  },[allRecords,analytics])
+  const portfolio = <section>
+    <div className="row"><h2>보유 자산</h2>{screen==='홈' ? <button className="link" onClick={()=>go('자산')}>전체 보기 ›</button> : <small>매수 원금 기준</small>}</div>
+    {!assets.length && <p className="empty">보유 중인 자산이 없어요.</p>}
+    {assets.slice(0,screen==='홈'?3:undefined).map(([symbol,cost])=>
+      <div className="asset" key={symbol}><span>{signs[symbol]??symbol}</span>
+      <div><b>{symbol==='주식'?'주식':analytics.holdings[symbol].toLocaleString('ko-KR',{maximumFractionDigits:10})+' '+symbol}</b>
+      {symbol!=='주식' && <small>{symbol==='JPY'?'100엔당 ':''}평균 {analytics.avgBuyPrices[symbol].toLocaleString('ko-KR',{maximumFractionDigits:2})}원</small>}</div>
+      <b>{won(cost)}</b></div>)}
+  </section>
+  const tools = <div className="tools">
+    <button onClick={()=>go('거래 기록')}>{formData.id?'수정 이어가기':'＋ 거래 기록'}</button>
+    <button onClick={()=>go('환율 계산기')}>환율 계산기</button>
+    <button onClick={()=>go('환전 한도')}>환전 한도</button>
+  </div>
+  return <div id="app">
+    {loading && <div id="loading-overlay" role="status" aria-label="불러오는 중"><div className="spinner"/></div>}
+    <header>
+      <button onClick={()=>go('홈')}><i className="mark" aria-hidden="true"/><h1>이서준서네 부자되기</h1></button>
+      <button className="avatar" aria-label={defaultTrader+' 계정 메뉴'} onClick={()=>go('더보기')}>{defaultTrader}</button>
+    </header>
+    <main key={screen}>
+    {screen==='홈' && <div className="overview">
+      <div className="hero">
+        <span>누적 실현손익</span><strong>{signed(analytics.totalPL)}</strong>
+        <div className="duo"><div>이번 달<b>{signed(analytics.currentMonthPL)}</b></div>
+        <div>오늘<b>{signed(analytics.todayPL)}</b></div></div>
+      </div>
+      {tools}
+      <section className="monthly">
+        <div className="row"><h2>월별 실현손익</h2><button className="link" onClick={()=>go('분석')}>최근 6개월 ›</button></div>
+        <div className="bars">{months.map(m=><button key={m.key} onClick={()=>go('분석')} aria-label={m.key+' '+signed(m.value)} title={signed(m.value)}>
+          <span><i style={{top:100*max/(max-min)+'%'}}/><b className={m.value<0?'negative':''} style={{top:100*(max-Math.max(0,m.value))/(max-min)+'%',height:100*Math.abs(m.value)/(max-min)+'%'}}/></span>
+          {m.label}</button>)}</div>
+      </section>
+      {portfolio}
+      <LimitStatus limitUsage={calculatedLimitUsage} />
+    </div>}
+    {screen==='자산' && <>
+      <div className="hero"><span>총 매수 원금</span><strong>{won(assets.reduce((n,[,v])=>n+v,0))}</strong></div>
+      {tools}{portfolio}
         <HoldingsStatus defaultTrader={defaultTrader} records={allRecords} soldBuyIds={analytics.soldBuyIds} />
 
-        <section className="dashboard-section">
-          <h2>요약 정보</h2>
-          <div className="dashboard-grid">
-            <div className="dashboard-item">
-              <h3>총 실현 손익</h3>
-              <p className={analytics.totalPL >= 0 ? 'profit' : 'loss'}>{Math.round(analytics.totalPL).toLocaleString()} 원</p>
-            </div>
-            <div className="dashboard-item">
-              <h3>당월 손익</h3>
-              <p className={analytics.currentMonthPL >= 0 ? 'profit' : 'loss'}>{Math.round(analytics.currentMonthPL).toLocaleString()} 원</p>
-              <p className={`today-pl ${analytics.todayPL > 0 ? 'profit' : analytics.todayPL < 0 ? 'loss' : ''}`}>
-                ({analytics.todayPL > 0 ? '+' : ''}{Math.round(analytics.todayPL).toLocaleString()}원)
-              </p>
-            </div>
-          </div>
-        </section>
+    </>}
+    {screen==='더보기' && <section className="menu"><h2>{defaultTrader} 계정</h2>
+      {(['거래 기록','환율 계산기','환전 한도','내역','분석'] as const).map(item=><button key={item} onClick={()=>go(item)}>{item}<span aria-hidden="true">›</span></button>)}
+      <button onClick={logout}>로그아웃</button></section>}
+    {screen==='환전 한도' && <><LimitStatus limitUsage={calculatedLimitUsage}/><p className="empty">일 한도는 매일 오전 9시, 월 한도는 매월 1일 오전 9시에 갱신돼요.</p></>}
+    {screen==='환율 계산기' &&
+        <Calculator defaultTrader={defaultTrader} records={allRecords} soldBuyIds={analytics.soldBuyIds} />
 
-        <LimitStatus limitUsage={calculatedLimitUsage} />
-        <Suspense>
-          <MonthlyChart monthlyData={analytics.monthlyPL} />
-        </Suspense>
-
+    }
+    {screen==='거래 기록' && <>
         <section className="form-section">
           <form onSubmit={handleSubmit}>
             <fieldset>
-              <legend>{formData.id ? '기록 수정' : '새 환전 기록 추가'}</legend>
+              <legend>{formData.id ? '기록 수정' : '거래 기록'}</legend>
               
               <div className="form-group">
                 <label>거래자</label>
                 <div className="button-group">
                   {['SW', 'HR'].map(t => (
-                    <button key={t} type="button" className={`btn-trader ${formData.trader === t ? 'active' : ''}`} onClick={() => setFormData({...formData, trader: t})}>{t}</button>
+                    <button key={t} type="button" className={`btn-trader ${formData.trader === t ? 'active' : ''}`} onClick={() => setFormData({...formData, trader: t, linkedBuyId: t===formData.trader ? formData.linkedBuyId : ""})}>{t}</button>
                   ))}
                 </div>
               </div>
@@ -496,7 +551,7 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
                 <label>거래 종목</label>
                 <div className="button-group">
                   {['USD', 'JPY', 'EUR', 'CAD', 'AUD', 'NZD', 'HKD', 'SGD', 'BTC', '주식'].map(c => (
-                    <button key={c} type="button" className={`btn-currency ${formData.currency === c ? 'active' : ''}`} onClick={() => setFormData({...formData, currency: c})}>{c}</button>
+                    <button key={c} type="button" className={`btn-currency ${formData.currency === c ? 'active' : ''}`} onClick={() => setFormData({...formData, currency: c, linkedBuyId: c===formData.currency ? formData.linkedBuyId : ""})}>{c}</button>
                   ))}
                 </div>
               </div>
@@ -542,7 +597,7 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
                   </div>
                   
                   {formData.currency === 'BTC' && (
-                      <div className="form-group" style={{ marginTop: '-10px', marginBottom: '15px' }}>
+                      <div className="form-group" style={{ marginTop: '10px', marginBottom: '15px' }}>
                          <label style={{ color: '#e67e22', fontWeight: 'bold' }}>수수료 (원화)</label>
                          <input type="text" inputMode="decimal" name="fee" value={formatDisplayValue(formData.fee)} onChange={handleInputChange} placeholder="예: 5000" style={{ borderColor: '#e67e22' }} />
                       </div>
@@ -577,7 +632,7 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
                 ) : (
                 /* ✅ [추가] 통화가 '주식'일 때만 노출되는 단일 입력창! */
                 <div className="form-group">
-                   <label style={{ color: '#8e44ad', fontWeight: 'bold' }}>거래 금액</label>
+                   <label style={{ color: '#265ef6', fontWeight: 'bold' }}>거래 금액</label>
                    <input 
                      type="text" 
                      inputMode="decimal"
@@ -585,23 +640,25 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
                      value={formatDisplayValue(formData.baseAmount)} 
                      onChange={handleInputChange} 
                      placeholder="예: 1000000" 
-                     style={{ borderColor: '#8e44ad' }} 
+                     style={{ borderColor: '#265ef6' }} 
                    />
                 </div>
               )}
               <button type="submit">{formData.id ? '수정 완료' : '저장하기'}</button>
               {formData.id && (
-                <button type="button" onClick={() => setFormData({ id: null, trader: defaultTrader, type: 'buy', currency: 'USD', date: getLocalDateString(), foreignAmount: '', exchangeRate: '', baseAmount: '', linkedBuyId: '', fee: '', isLimitIncluded: true })} style={{ marginTop: '10px', background: '#95a5a6' }}>취소</button>)}
+                <button type="button" onClick={() => go('내역')} style={{ marginTop: '10px', background: '#95a5a6' }}>취소</button>)}
             </fieldset>
           </form>
         </section>
         
-      {/* ------------------------------------------------------------------ */}
-      {/* 📈 환율별 매수 타점 분석 차트 영역 */}
-      {/* ------------------------------------------------------------------ */}
-      <section style={{ marginTop: '30px', padding: '20px', backgroundColor: '#fff', borderRadius: '10px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)' }}>
+
+    </>}
+    {screen==='분석' && <>
+      <section><Suspense fallback="차트 준비 중…"><MonthlyChart monthlyData={analytics.monthlyPL}/></Suspense></section>
+      <section><h2>최근 6개월 손익</h2>{months.slice().reverse().map(m=><div key={m.key} className="row detail">{m.key}<b className={m.value>0?'profit':m.value<0?'loss':''}>{signed(m.value)}</b></div>)}</section>
+      <section className="rates">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <h2 style={{ margin: 0 }}>매수거래건</h2>
+          <h2 style={{ margin: 0 }}>환율별 매수 건수</h2>
           
           {/* 통화 선택 콤보박스 */}
           <select
@@ -609,7 +666,7 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
             onChange={(e) => setSelectedChartCurrency(e.target.value)}
             style={{ padding: '8px 15px', fontSize: '15px', borderRadius: '5px', border: '1px solid #ccc', outline: 'none', cursor: 'pointer' }}
           >
-            <option value="">통화 선택 (미선택)</option>
+            <option value="">통화 선택</option>
             {['USD', 'JPY', 'EUR', 'CAD', 'AUD', 'NZD', 'HKD', 'SGD', 'BTC', '주식'].map(c => (
               <option key={c} value={c}>{c}</option>
             ))}
@@ -633,7 +690,7 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
                   formatter={(value) => [`${value}건`, '매수']}
                 />
                 {/* 실제 세로 막대기 */}
-                <Bar dataKey="count" fill="#8e44ad" radius={[4, 4, 0, 0]} barSize={40} />
+                <Bar dataKey="count" fill="#265ef6" radius={[4, 4, 0, 0]} barSize={40} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -643,17 +700,19 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
           <p style={{ textAlign: 'center', color: '#999', padding: '40px 0' }}>위 콤보박스에서 통화를 선택하시면 분석 차트가 표시됩니다.</p>
         )}
       </section>
-      {/* ------------------------------------------------------------------ */}
 
+    </>}
+    {screen==='내역' && <>
+      {tools}
         <section className="list-section">
-          <h2>거래 히스토리</h2>
+          <h2>거래 내역</h2>
           <div className="filter-controls">
-             <button className={`filter-btn ${filterTrader === 'all' ? 'active' : ''}`} onClick={() => setFilterTrader('all')}>전체</button>
-             <button className={`filter-btn ${filterTrader === 'SW' ? 'active' : ''}`} onClick={() => setFilterTrader('SW')}>SW</button>
-             <button className={`filter-btn ${filterTrader === 'HR' ? 'active' : ''}`} onClick={() => setFilterTrader('HR')}>HR</button>
+             <button className={`filter-btn ${filterTrader === 'all' ? 'active' : ''}`} onClick={() => filterBy('all')}>전체</button>
+             <button className={`filter-btn ${filterTrader === 'SW' ? 'active' : ''}`} onClick={() => filterBy('SW')}>SW</button>
+             <button className={`filter-btn ${filterTrader === 'HR' ? 'active' : ''}`} onClick={() => filterBy('HR')}>HR</button>
           </div>
           
-          <div className="table-container">
+          {!displayedRecords.length && <p className="empty">표시할 거래가 없어요.</p>}<div className="table-container">
             <table className="record-table">
               <thead>
                 <tr>
@@ -701,8 +760,8 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
                             : '-'}
                         </td>
                         <td className="record-actions">
-                            <button className="edit-btn" onClick={() => handleEdit(record)}>✏️</button>
-                            <button className="delete-btn" onClick={() => handleDelete(record.id)}>🗑️</button>
+                            <button className="edit-btn" onClick={() => handleEdit(record)}>수정</button>
+                            <button className="delete-btn" onClick={() => handleDelete(record.id)}>삭제</button>
                         </td>
                       </tr>
                       {record.type === 'sell' && linkedBuy && (
@@ -723,14 +782,17 @@ function App({ defaultTrader }: { defaultTrader: 'SW' | 'HR' }) {
           </div>
           
           <div className="pagination-controls">
-              <button disabled={currentPage === 1} onClick={() => fetchRecords(currentPage - 1)}>이전</button>
+              <button disabled={currentPage === 1} onClick={() => setCurrentPage(currentPage - 1)}>이전</button>
               <span id="page-info">Page {currentPage} / {totalPages}</span>
-              <button disabled={currentPage === totalPages} onClick={() => fetchRecords(currentPage + 1)}>다음</button>
+              <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(currentPage + 1)}>다음</button>
           </div>
-        </section>
-      </main>
-    </div>
-  );
-}
 
-export default App;
+        </section>
+    </>}
+    </main>
+    <nav aria-label="주 메뉴">{navItems.map(([name,path])=><button key={name} aria-current={screen===name?'page':undefined} onClick={()=>go(name)}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg>{name}
+    </button>)}</nav>
+  </div>
+}
+export default App
